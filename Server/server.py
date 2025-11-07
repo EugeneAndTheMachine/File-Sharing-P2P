@@ -110,6 +110,18 @@ def handle_client(conn, addr):
                 with lock:
                     exists = pname in registry
                 response = f"{pname} is {'ALIVE' if exists else 'OFFLINE'}"
+            # list: get all online users
+            elif cmd == 'list':
+                with lock:
+                    users = list(registry.keys())
+                    if users:
+                        user_info = []
+                        for un in users:
+                            info = registry[un]
+                            user_info.append(f"User: {un}, Host: {info['address']}:{info['port']}, Files: {len(info['files'])}")
+                        response = '\n'.join(user_info) if user_info else "No users online"
+                    else:
+                        response = "No users online"
             # exit: client requests to disconnect and delete its repo locally
             elif cmd == 'exit':
                 response = 'DELETE_REPO'
